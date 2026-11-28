@@ -135,7 +135,7 @@
     </div>
   </header>
 
-  <!-- Auth Card (Akun Terpisah per User) -->
+  <!-- Auth Card -->
   <section id="authView" class="flex-1 flex items-center justify-center px-4 pt-20 pb-10">
     <div class="w-full max-w-md bg-surface-container-lowest rounded-lg p-6 shadow-sm border border-outline/40 space-y-4">
       <div>
@@ -168,7 +168,7 @@
     </div>
   </section>
 
-  <!-- Main App (Setelah Login) -->
+  <!-- Main App -->
   <main id="appMain" class="flex-1 flex flex-col relative w-full max-w-2xl mx-auto pt-20 pb-28 px-4 hidden-view">
 
     <!-- TAB 1: OVERVIEW -->
@@ -182,6 +182,32 @@
           <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
           <span class="text-[11px] text-primary font-semibold">Live Firestore</span>
         </div>
+      </div>
+
+      <!-- Catchy Daily Check-in Banner -->
+      <div id="dailyCheckinCard" class="relative overflow-hidden rounded-lg bg-gradient-to-br from-primary via-[#007a70] to-secondary text-on-primary p-5 shadow-[0_10px_24px_rgba(0,104,95,0.22)]">
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <span id="dailyCheckinBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-sm text-[11px] font-semibold tracking-wide">
+              <span class="material-symbols-outlined text-[14px]">notifications_active</span>
+              <span id="dailyCheckinBadgeText">Daily Check-in</span>
+            </span>
+            <h2 id="dailyGreetingTitle" class="text-lg sm:text-xl font-bold leading-snug tracking-tight">
+              Hi User! Sudah catat keuangan today?
+            </h2>
+            <p id="dailyGreetingSub" class="text-xs text-white/85 leading-relaxed">
+              Pantau arus kas harianmu biar tetap rapi dan terukur.
+            </p>
+          </div>
+
+          <button type="button" onclick="navigateTab('log-flow')" class="shrink-0 px-3.5 py-2.5 rounded-full bg-white text-primary text-xs font-bold shadow-sm hover:bg-primary-container transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">edit_note</span>
+            <span id="dailyCtaLabel">Catat</span>
+          </button>
+        </div>
+
+        <div class="pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
+        <div class="pointer-events-none absolute -left-8 -top-8 w-24 h-24 rounded-full bg-white/10 blur-lg"></div>
       </div>
 
       <!-- Master Net Worth Card -->
@@ -612,6 +638,23 @@
     const fmtRp = (n) => "Rp " + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(n || 0));
     const parseDigits = (s) => parseInt(String(s || "").replace(/[^0-9]/g, ""), 10) || 0;
 
+    function formatDisplayName(email) {
+      if (!email) return "User";
+      const localPart = String(email).split("@")[0].toLowerCase();
+      if (localPart.startsWith("firli")) return "Firli";
+      const firstToken = localPart.split(/[._-]+/)[0].replace(/\d+$/g, "").trim();
+      if (!firstToken) return "User";
+      return firstToken.charAt(0).toUpperCase() + firstToken.slice(1);
+    }
+
+    function getLocalTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toastEl");
       el.textContent = msg;
@@ -688,7 +731,7 @@
       deltaEl.className = flowType === "income" ? "font-bold text-success" : "font-bold text-error";
     };
 
-    document.getElementById("flowDateInput").valueAsDate = new Date();
+    document.getElementById("flowDateInput").value = getLocalTodayString();
 
     document.querySelectorAll(".ov-filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -769,6 +812,7 @@
         currentUid = user.uid;
         document.getElementById("overviewUserEmail").textContent = user.email || "Akun Aktif";
         startListeners(user.uid);
+        renderAll();
         navigateTab("overview");
       } else {
         stopListeners();
@@ -842,6 +886,23 @@
     });
 
     function renderAll() {
+      const userName = formatDisplayName(auth.currentUser?.email);
+      const todayStr = getLocalTodayString();
+      const todayTx = state.transactions.filter((t) => t.date === todayStr);
+
+      document.getElementById("dailyGreetingTitle").textContent = `Hi ${userName}! Sudah catat keuangan today?`;
+
+      if (todayTx.length > 0) {
+        const todayTotal = todayTx.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        document.getElementById("dailyCheckinBadgeText").textContent = "Sudah Tercatat Hari Ini";
+        document.getElementById("dailyGreetingSub").textContent = `Ada ${todayTx.length} transaksi hari ini (${fmtRp(todayTotal)}). Mau tambah catatan lagi?`;
+        document.getElementById("dailyCtaLabel").textContent = "+ Lagi";
+      } else {
+        document.getElementById("dailyCheckinBadgeText").textContent = "Belum Ada Catatan Hari Ini";
+        document.getElementById("dailyGreetingSub").textContent = "Belum ada flow masuk hari ini — yuk catat sebelum lupa!";
+        document.getElementById("dailyCtaLabel").textContent = "Catat";
+      }
+
       const totalAssets = state.assets.reduce((s, a) => s + Number(a.currentBalance || 0), 0);
       document.getElementById("ovNetWorth").textContent = fmtRp(totalAssets);
       document.getElementById("ovTotalAssets").textContent = fmtRp(totalAssets);
