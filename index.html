@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CaptFinance" />
+  <title>CaptFinance • FlowCash IDR</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--accent);
+      border-color: var(--accent);
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--card-2);
+      border-color: var(--border);
+    }
+
+    button.secondary:hover {
+      background: #273549;
+    }
+
+    button.success {
+      background: #059669;
+      border-color: #059669;
+    }
+
+    button.success:hover {
+      background: #047857;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-row button {
+      width: auto;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 13px;
+    }
+
+    .item-title {
+      font-weight: 600;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .amount-pos { color: #34d399; font-weight: 700; white-space: nowrap; }
+    .amount-neg { color: #f87171; font-weight: 700; white-space: nowrap; }
+    .amount-neutral { color: #e2e8f0; font-weight: 700; white-space: nowrap; }
+
+    .quadrant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .q-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .q-code {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .q-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #0f172a;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--success);
+    }
+
+    .progress-bar.over {
+      background: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      z-index: 99;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="topbar">
+      <div class="brand">
+        <h1>CaptFinance • FlowCash IDR</h1>
+        <p>Personal Cashflow, ESBI Quadrant, Revenue Streams &amp; Net Worth Tracker</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="installBtn" class="hidden">Install App di HP</button>
+        <button type="button" id="seedBtn" class="success">Isi Data Awal (Seed)</button>
+        <div class="status-pill"><span class="dot"></span><span id="connStatus">Firestore Connected</span></div>
+      </div>
+    </div>
+
+    <!-- KPI Ringkasan -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Net Worth</div>
+        <div class="kpi-value" id="netWorth">Rp0</div>
+        <div class="kpi-sub" id="assetCountSub">0 sumber aset aktif</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Income</div>
+        <div class="kpi-value amount-pos" id="totalIncome">Rp0</div>
+        <div class="kpi-sub">Akumulasi pemasukan</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Expenses</div>
+        <div class="kpi-value amount-neg" id="totalExpense">Rp0</div>
+        <div class="kpi-sub">Akumulasi pengeluaran</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Net Cashflow</div>
+        <div class="kpi-value" id="netCashflow">Rp0</div>
+        <div class="kpi-sub">Income - Expenses</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Top Revenue Stream</div>
+        <div class="kpi-value" id="topStream">-</div>
+        <div class="kpi-sub" id="topStreamShare">0% dari total income</div>
+      </div>
+    </div>
+
+    <!-- Baris 1: Form Transaksi + ESBI & Revenue Streams -->
+    <div class="main-grid">
+      <div class="card">
+        <h2 class="section-title">Catat Transaksi Baru</h2>
+        <form id="txForm" class="form-grid">
+          <div class="field">
+            <label for="txType">Jenis Transaksi</label>
+            <select id="txType" required>
+              <option value="expense">Expense (Pengeluaran)</option>
+              <option value="income">Income (Pemasukan)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="txAmount">Nominal (IDR)</label>
+            <input type="number" id="txAmount" placeholder="Contoh: 150000" min="1" step="1" required />
+          </div>
+
+          <div class="field full">
+            <label for="txAsset">Asset Source (Saldo Otomatis Terupdate)</label>
+            <select id="txAsset" required></select>
+          </div>
+
+          <!-- Field khusus Expense -->
+          <div class="field full" id="expenseFields">
+            <label for="txCategory">Kategori Pengeluaran</label>
+            <select id="txCategory"></select>
+          </div>
+
+          <!-- Field khusus Income -->
+          <div class="field" id="incomeStreamField">
+            <label for="txStream">Revenue Stream</label>
+            <input type="text" id="txStream" list="streamSuggestions" placeholder="Contoh: Salary, UpLifeThings, Adobe Stock" />
+            <datalist id="streamSuggestions"></datalist>
+          </div>
+
+          <div class="field" id="incomeQuadrantField">
+            <label for="txQuadrant">Cashflow Quadrant (ESBI)</label>
+            <select id="txQuadrant">
+              <option value="E">E — Employee</option>
+              <option value="S">S — Self-Employed</option>
+              <option value="B">B — Business Owner</option>
+              <option value="I">I — Investor</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="txDate">Tanggal</label>
+            <input type="date" id="txDate" required />
+          </div>
+
+          <div class="field">
+            <label for="txNote">Catatan</label>
+            <input type="text" id="txNote" placeholder="Keterangan singkat transaksi" />
+          </div>
+
+          <div class="field full">
+            <button type="submit">Simpan Transaksi</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Cashflow Quadrant (ESBI) &amp; Top Streams</h2>
+        <div class="quadrant-grid" style="margin-bottom:14px;">
+          <div class="q-box">
+            <div class="q-code">E • Employee</div>
+            <div class="q-val" id="qValE">Rp0</div>
+          </div>
+          <div class="q-box">
+            <div class="q-code">S • Self-Employed</div>
+            <div class="q-val" id="qValS">Rp0</div>
+          </div>
+          <div class="q-box">
+            <div class="q-code">B • Business Owner</div>
+            <div class="q-val" id="qValB">Rp0</div>
+          </div>
+          <div class="q-box">
+            <div class="q-code">I • Investor</div>
+            <div class="q-val" id="qValI">Rp0</div>
+          </div>
+        </div>
+
+        <div class="kpi-label" style="margin-bottom:8px;">Ranking Revenue Streams</div>
+        <div class="list" id="streamRankList" style="max-height:170px;"></div>
+      </div>
+    </div>
+
+    <!-- Baris 2: Asset Sources & Riwayat Transaksi -->
+    <div class="main-grid">
+      <div class="card">
+        <h2 class="section-title">Asset Sources</h2>
+        <form id="assetForm" class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="assetName">Nama Aset</label>
+            <input type="text" id="assetName" placeholder="Contoh: BCA / SeaBank / Kas" required />
+          </div>
+          <div class="field">
+            <label for="assetType">Tipe Aset</label>
+            <select id="assetType">
+              <option value="Bank">Bank</option>
+              <option value="Cash">Cash</option>
+              <option value="E-Wallet">E-Wallet</option>
+              <option value="Investment">Investment</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="assetBalance">Saldo Awal (IDR)</label>
+            <input type="number" id="assetBalance" placeholder="Contoh: 5000000" min="0" step="1" required />
+          </div>
+          <div class="field full">
+            <button type="submit" class="secondary">Tambah Sumber Aset</button>
+          </div>
+        </form>
+        <div class="list" id="assetList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Riwayat Transaksi</h2>
+        <div class="list" id="txList"></div>
+      </div>
+    </div>
+
+    <!-- Baris 3: Kategori Pengeluaran Kustom & Budget -->
+    <div class="card">
+      <h2 class="section-title">Kategori Pengeluaran Kustom &amp; Budget</h2>
+      <form id="catForm" class="form-grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="catName">Nama Kategori</label>
+          <input type="text" id="catName" placeholder="Contoh: Creative Gear / Food & Drink" required />
+        </div>
+        <div class="field">
+          <label for="catBudget">Budget Bulanan (IDR)</label>
+          <input type="number" id="catBudget" placeholder="Contoh: 2000000" min="0" step="1" required />
+        </div>
+        <div class="field full">
+          <button type="submit" class="secondary">Tambah Kategori Pengeluaran</button>
+        </div>
+      </form>
+      <div class="list" id="categoryList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Setup PWA Manifest & Service Worker via Blob URL (HTTPS / localhost)
+    (function setupPWA() {
+      function makeIcon(size) {
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#0b1120";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#3b82f6";
+        ctx.beginPath();
+        ctx.roundRect(size * 0.14, size * 0.14, size * 0.72, size * 0.72, size * 0.2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${Math.round(size * 0.34)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("CF", size * 0.5, size * 0.53);
+        return c.toDataURL("image/png");
+      }
+
+      const manifestObj = {
+        name: "CaptFinance — FlowCash IDR",
+        short_name: "CaptFinance",
+        description: "Personal cashflow, ESBI quadrant, revenue streams, and net worth tracker in IDR.",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0b1120",
+        theme_color: "#0b1120",
+        icons: [
+          { src: makeIcon(192), sizes: "192x192", type: "image/png" },
+          { src: makeIcon(512), sizes: "512x512", type: "image/png" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      document.getElementById("pwa-manifest").setAttribute("href", manifestUrl);
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        const swCode = `
+          const CACHE_NAME = "captfinance-v1";
+          self.addEventListener("install", (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("fetch", (event) => {
+            if (event.request.method !== "GET") return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove("hidden");
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc,
+      onSnapshot, runTransaction, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCp9PJZoHo__MfuSbZBFDrIMhsLUe0ycPc",
+      authDomain: "test-apps-afif.firebaseapp.com",
+      projectId: "test-apps-afif",
+      storageBucket: "test-apps-afif.firebasestorage.app",
+      messagingSenderId: "258354106221",
+      appId: "1:258354106221:web:2267ec587a9a7945f35464",
+      measurementId: "G-XZ4CPLQX5J"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const state = {
+      assets: [],
+      transactions: [],
+      categories: []
+    };
+
+    const formatIDR = (num) =>
+      new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(Number(num || 0));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.style.display = "none";
+      }, 2800);
+    }
+
+    const txTypeEl = document.getElementById("txType");
+    function syncTxFields() {
+      const isIncome = txTypeEl.value === "income";
+      document.getElementById("expenseFields").classList.toggle("hidden", isIncome);
+      document.getElementById("incomeStreamField").classList.toggle("hidden", !isIncome);
+      document.getElementById("incomeQuadrantField").classList.toggle("hidden", !isIncome);
+    }
+    txTypeEl.addEventListener("change", syncTxFields);
+    syncTxFields();
+
+    document.getElementById("txDate").valueAsDate = new Date();
+
+    document.getElementById("seedBtn").addEventListener("click", async () => {
+      try {
+        const seedAssets = [
+          { id: "AST-01", name: "BCA Main Account", type: "Bank", currentBalance: 25000000 },
+          { id: "AST-02", name: "Mandiri Savings", type: "Bank", currentBalance: 15000000 },
+          { id: "AST-03", name: "Cash Wallet", type: "Cash", currentBalance: 2500000 },
+          { id: "AST-04", name: "GoPay / E-Wallet", type: "E-Wallet", currentBalance: 3500000 },
+          { id: "AST-05", name: "Emergency Fund RDN", type: "Investment", currentBalance: 45000000 },
+          { id: "AST-06", name: "Stock Investment RDN", type: "Investment", currentBalance: 60000000 }
+        ];
+
+        for (const a of seedAssets) {
+          await setDoc(doc(db, "assets", a.id), {
+            name: a.name,
+            type: a.type,
+            currentBalance: a.currentBalance
+          }, { merge: true });
+        }
+
+        const seedCategories = [
+          { name: "Food & Drink", monthlyBudget: 3500000 },
+          { name: "Bills & Utilities", monthlyBudget: 2500000 },
+          { name: "Housing & Living", monthlyBudget: 5000000 },
+          { name: "Transportation", monthlyBudget: 1500000 },
+          { name: "Creative Gear", monthlyBudget: 3000000 }
+        ];
+
+        for (const c of seedCategories) {
+          await setDoc(doc(db, "categories", c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")), c, { merge: true });
+        }
+
+        showToast("Data awal berhasil disimpan ke Firestore");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal seed data: " + err.message);
+      }
+    });
+
+    document.getElementById("assetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const name = document.getElementById("assetName").value.trim();
+        const type = document.getElementById("assetType").value;
+        const currentBalance = Number(document.getElementById("assetBalance").value || 0);
+        if (!name) return;
+
+        await addDoc(collection(db, "assets"), { name, type, currentBalance });
+        e.target.reset();
+        showToast("Sumber aset ditambahkan");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menambah aset: " + err.message);
+      }
+    });
+
+    document.getElementById("catForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const name = document.getElementById("catName").value.trim();
+        const monthlyBudget = Number(document.getElementById("catBudget").value || 0);
+        if (!name) return;
+
+        await addDoc(collection(db, "categories"), { name, monthlyBudget });
+        e.target.reset();
+        showToast("Kategori pengeluaran ditambahkan");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menambah kategori: " + err.message);
+      }
+    });
+
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const type = txTypeEl.value;
+        const amount = Number(document.getElementById("txAmount").value);
+        const assetId = document.getElementById("txAsset").value;
+        const category = document.getElementById("txCategory").value || "Uncategorized";
+        const stream = document.getElementById("txStream").value.trim() || "General Income";
+        const quadrant = document.getElementById("txQuadrant").value || "E";
+        const date = document.getElementById("txDate").value;
+        const note = document.getElementById("txNote").value.trim();
+
+        if (!assetId || amount <= 0) {
+          showToast("Pilih sumber aset dan masukkan nominal valid");
+          return;
+        }
+
+        const assetRef = doc(db, "assets", assetId);
+
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(assetRef);
+          if (!snap.exists()) throw new Error("Asset source tidak ditemukan");
+
+          const prevBal = Number(snap.data().currentBalance || 0);
+          const nextBal = type === "income" ? prevBal + amount : prevBal - amount;
+
+          transaction.update(assetRef, { currentBalance: nextBal });
+
+          const txRef = doc(collection(db, "transactions"));
+          transaction.set(txRef, {
+            type,
+            amount,
+            assetId,
+            assetName: snap.data().name,
+            categoryOrStream: type === "expense" ? category : stream,
+            quadrant: type === "income" ? quadrant : "",
+            date,
+            note,
+            createdAt: Date.now()
+          });
+        });
+
+        document.getElementById("txAmount").value = "";
+        document.getElementById("txNote").value = "";
+        showToast("Transaksi tersimpan & saldo aset terupdate");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan transaksi: " + err.message);
+      }
+    });
+
+    onSnapshot(collection(db, "assets"), (snap) => {
+      state.assets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderAll();
+    }, (err) => {
+      document.getElementById("connStatus").textContent = "Firestore Error";
+      console.error(err);
+    });
+
+    onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
+      state.transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+
+    onSnapshot(collection(db, "categories"), (snap) => {
+      state.categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+
+    function renderAll() {
+      const assetSelect = document.getElementById("txAsset");
+      const prevAsset = assetSelect.value;
+      assetSelect.innerHTML = state.assets.length
+        ? state.assets
+            .map((a) => `<option value="${a.id}">${a.name} (${formatIDR(a.currentBalance)})</option>`)
+            .join("")
+        : `<option value="">-- Belum ada aset (klik Seed Data Awal) --</option>`;
+      if (prevAsset && state.assets.some((a) => a.id === prevAsset)) {
+        assetSelect.value = prevAsset;
+      }
+
+      const catSelect = document.getElementById("txCategory");
+      const prevCat = catSelect.value;
+      catSelect.innerHTML = state.categories.length
+        ? state.categories.map((c) => `<option value="${c.name}">${c.name}</option>`).join("")
+        : `<option value="General Expense">General Expense</option>`;
+      if (prevCat && state.categories.some((c) => c.name === prevCat)) {
+        catSelect.value = prevCat;
+      }
+
+      const netWorth = state.assets.reduce((sum, a) => sum + Number(a.currentBalance || 0), 0);
+      document.getElementById("netWorth").textContent = formatIDR(netWorth);
+      document.getElementById("assetCountSub").textContent = `${state.assets.length} sumber aset aktif`;
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const qTotals = { E: 0, S: 0, B: 0, I: 0 };
+      const streamTotals = {};
+      const catSpent = {};
+
+      for (const tx of state.transactions) {
+        const amt = Number(tx.amount || 0);
+        if (tx.type === "income") {
+          totalIncome += amt;
+          const q = ["E", "S", "B", "I"].includes(tx.quadrant) ? tx.quadrant : "E";
+          qTotals[q] += amt;
+          const streamName = tx.categoryOrStream || "General Income";
+          streamTotals[streamName] = (streamTotals[streamName] || 0) + amt;
+        } else if (tx.type === "expense") {
+          totalExpense += amt;
+          const catName = tx.categoryOrStream || "General Expense";
+          catSpent[catName] = (catSpent[catName] || 0) + amt;
+        }
+      }
+
+      const netCashflow = totalIncome - totalExpense;
+      const netCashflowEl = document.getElementById("netCashflow");
+      netCashflowEl.textContent = formatIDR(netCashflow);
+      netCashflowEl.className = "kpi-value " + (netCashflow >= 0 ? "amount-pos" : "amount-neg");
+
+      document.getElementById("totalIncome").textContent = formatIDR(totalIncome);
+      document.getElementById("totalExpense").textContent = formatIDR(totalExpense);
+
+      document.getElementById("qValE").textContent = formatIDR(qTotals.E);
+      document.getElementById("qValS").textContent = formatIDR(qTotals.S);
+      document.getElementById("qValB").textContent = formatIDR(qTotals.B);
+      document.getElementById("qValI").textContent = formatIDR(qTotals.I);
+
+      const sortedStreams = Object.entries(streamTotals).sort((a, b) => b[1] - a[1]);
+      const streamRankList = document.getElementById("streamRankList");
+      const streamDatalist = document.getElementById("streamSuggestions");
+
+      if (sortedStreams.length) {
+        const [topName, topVal] = sortedStreams[0];
+        const share = totalIncome > 0 ? ((topVal / totalIncome) * 100).toFixed(1) : "0.0";
+        document.getElementById("topStream").textContent = topName;
+        document.getElementById("topStreamShare").textContent = `${formatIDR(topVal)} (${share}% dari income)`;
+
+        streamRankList.innerHTML = sortedStreams
+          .map(([name, val], idx) => {
+            const pct = totalIncome > 0 ? ((val / totalIncome) * 100).toFixed(1) : "0.0";
+            return `
+              <div class="item">
+                <div>
+                  <div class="item-title">#${idx + 1} ${name}</div>
+                  <div class="item-meta">Share: ${pct}%</div>
+                </div>
+                <div class="amount-pos">${formatIDR(val)}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        streamDatalist.innerHTML = sortedStreams
+          .map(([name]) => `<option value="${name}"></option>`)
+          .join("");
+      } else {
+        document.getElementById("topStream").textContent = "-";
+        document.getElementById("topStreamShare").textContent = "Belum ada data income";
+        streamRankList.innerHTML = `<div class="item-meta">Belum ada pemasukan tercatat.</div>`;
+        streamDatalist.innerHTML = "";
+      }
+
+      document.getElementById("assetList").innerHTML = state.assets.length
+        ? state.assets
+            .map((a) => `
+              <div class="item">
+                <div>
+                  <div class="item-title">${a.name}</div>
+                  <div class="item-meta">${a.type || "Asset"}</div>
+                </div>
+                <div class="amount-neutral">${formatIDR(a.currentBalance)}</div>
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Belum ada sumber aset.</div>`;
+
+      document.getElementById("txList").innerHTML = state.transactions.length
+        ? state.transactions
+            .slice(0, 25)
+            .map((t) => {
+              const isInc = t.type === "income";
+              const sign = isInc ? "+" : "-";
+              const badge = isInc ? `${t.categoryOrStream} [${t.quadrant || "E"}]` : t.categoryOrStream;
+              return `
+                <div class="item">
+                  <div>
+                    <div class="item-title">${badge}</div>
+                    <div class="item-meta">${t.date || "-"} • ${t.assetName || t.assetId}${t.note ? " • " + t.note : ""}</div>
+                  </div>
+                  <div class="${isInc ? "amount-pos" : "amount-neg"}">${sign}${formatIDR(t.amount)}</div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="item-meta">Belum ada transaksi.</div>`;
+
+      document.getElementById("categoryList").innerHTML = state.categories.length
+        ? state.categories
+            .map((c) => {
+              const spent = Number(catSpent[c.name] || 0);
+              const budget = Number(c.monthlyBudget || 0);
+              const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+              const isOver = budget > 0 && spent > budget;
+              return `
+                <div class="item" style="display:block;">
+                  <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <div class="item-title">${c.name}</div>
+                    <div class="item-meta">${formatIDR(spent)} / ${formatIDR(budget)}</div>
+                  </div>
+                  <div class="progress-wrap">
+                    <div class="progress-bar ${isOver ? "over" : ""}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="item-meta">Belum ada kategori pengeluaran.</div>`;
+    }
+  </script>
+</body>
+</html>
