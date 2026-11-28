@@ -205,15 +205,6 @@
       background: #273549;
     }
 
-    button.success {
-      background: #059669;
-      border-color: #059669;
-    }
-
-    button.success:hover {
-      background: #047857;
-    }
-
     .btn-row {
       display: flex;
       gap: 8px;
@@ -324,7 +315,7 @@
     <div id="authSection" class="auth-card">
       <h2 class="section-title" style="font-size:18px; margin-bottom:6px;">CaptFinance • Login Akun Pribadi</h2>
       <p class="item-meta" style="margin:0 0 14px;">
-        Setiap akun memiliki data aset, transaksi, ESBI, dan budget yang terpisah sendiri.
+        Setiap akun memulai dari nol dengan data aset, transaksi, ESBI, dan budget yang terpisah sendiri.
       </p>
       <form id="loginForm" class="form-grid">
         <div class="field full">
@@ -353,7 +344,6 @@
         </div>
         <div class="btn-row">
           <button type="button" id="installBtn" class="hidden">Install App di HP</button>
-          <button type="button" id="seedBtn" class="success">Isi Data Awal (Seed)</button>
           <button type="button" id="logoutBtn" class="secondary">Keluar</button>
           <div class="status-pill"><span class="dot"></span><span id="connStatus">Firestore Connected</span></div>
         </div>
@@ -533,7 +523,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Setup PWA Manifest & Service Worker via Blob URL (HTTPS / localhost)
     (function setupPWA() {
       function makeIcon(size) {
         const c = document.createElement("canvas");
@@ -612,7 +601,7 @@
       createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, addDoc, setDoc,
+      getFirestore, collection, doc, addDoc,
       onSnapshot, runTransaction, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -678,7 +667,6 @@
 
     document.getElementById("txDate").valueAsDate = new Date();
 
-    // Login & Register
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("authEmail").value.trim();
@@ -757,46 +745,6 @@
         state.categories = [];
         appSec.classList.add("hidden");
         authSec.classList.remove("hidden");
-      }
-    });
-
-    // Seed data awal khusus akun yang sedang login
-    document.getElementById("seedBtn").addEventListener("click", async () => {
-      if (!currentUid) return;
-      try {
-        const seedAssets = [
-          { id: "AST-01", name: "BCA Main Account", type: "Bank", currentBalance: 25000000 },
-          { id: "AST-02", name: "Mandiri Savings", type: "Bank", currentBalance: 15000000 },
-          { id: "AST-03", name: "Cash Wallet", type: "Cash", currentBalance: 2500000 },
-          { id: "AST-04", name: "GoPay / E-Wallet", type: "E-Wallet", currentBalance: 3500000 },
-          { id: "AST-05", name: "Emergency Fund RDN", type: "Investment", currentBalance: 45000000 },
-          { id: "AST-06", name: "Stock Investment RDN", type: "Investment", currentBalance: 60000000 }
-        ];
-
-        for (const a of seedAssets) {
-          await setDoc(userDoc("assets", a.id), {
-            name: a.name,
-            type: a.type,
-            currentBalance: a.currentBalance
-          }, { merge: true });
-        }
-
-        const seedCategories = [
-          { name: "Food & Drink", monthlyBudget: 3500000 },
-          { name: "Bills & Utilities", monthlyBudget: 2500000 },
-          { name: "Housing & Living", monthlyBudget: 5000000 },
-          { name: "Transportation", monthlyBudget: 1500000 },
-          { name: "Creative Gear", monthlyBudget: 3000000 }
-        ];
-
-        for (const c of seedCategories) {
-          await setDoc(userDoc("categories", c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")), c, { merge: true });
-        }
-
-        showToast("Data awal akun tersimpan");
-      } catch (err) {
-        console.error(err);
-        showToast("Gagal seed data: " + err.message);
       }
     });
 
@@ -894,7 +842,7 @@
         ? state.assets
             .map((a) => `<option value="${a.id}">${a.name} (${formatIDR(a.currentBalance)})</option>`)
             .join("")
-        : `<option value="">-- Belum ada aset (klik Seed Data Awal) --</option>`;
+        : `<option value="">-- Belum ada aset (tambahkan di Asset Sources) --</option>`;
       if (prevAsset && state.assets.some((a) => a.id === prevAsset)) {
         assetSelect.value = prevAsset;
       }
@@ -993,7 +941,7 @@
               </div>
             `)
             .join("")
-        : `<div class="item-meta">Belum ada sumber aset.</div>`;
+        : `<div class="item-meta">Belum ada sumber aset. Tambahkan aset pertama Anda di atas.</div>`;
 
       document.getElementById("txList").innerHTML = state.transactions.length
         ? state.transactions
@@ -1013,7 +961,7 @@
               `;
             })
             .join("")
-        : `<div class="item-meta">Belum ada transaksi.</div>`;
+        : `<div class="item-meta">Belum ada transaksi tercatat.</div>`;
 
       document.getElementById("categoryList").innerHTML = state.categories.length
         ? state.categories
@@ -1035,7 +983,7 @@
               `;
             })
             .join("")
-        : `<div class="item-meta">Belum ada kategori pengeluaran.</div>`;
+        : `<div class="item-meta">Belum ada kategori pengeluaran. Tambahkan kategori pertama Anda di atas.</div>`;
     }
   </script>
 </body>
