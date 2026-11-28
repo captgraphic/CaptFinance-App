@@ -84,6 +84,15 @@
       background: var(--success);
     }
 
+    .auth-card {
+      max-width: 440px;
+      margin: 36px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -311,188 +320,213 @@
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
-    <div class="topbar">
-      <div class="brand">
-        <h1>CaptFinance • FlowCash IDR</h1>
-        <p>Personal Cashflow, ESBI Quadrant, Revenue Streams &amp; Net Worth Tracker</p>
-      </div>
-      <div class="btn-row">
-        <button type="button" id="installBtn" class="hidden">Install App di HP</button>
-        <button type="button" id="seedBtn" class="success">Isi Data Awal (Seed)</button>
-        <div class="status-pill"><span class="dot"></span><span id="connStatus">Firestore Connected</span></div>
-      </div>
-    </div>
-
-    <!-- KPI Ringkasan -->
-    <div class="kpi-grid">
-      <div class="card">
-        <div class="kpi-label">Total Net Worth</div>
-        <div class="kpi-value" id="netWorth">Rp0</div>
-        <div class="kpi-sub" id="assetCountSub">0 sumber aset aktif</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Total Income</div>
-        <div class="kpi-value amount-pos" id="totalIncome">Rp0</div>
-        <div class="kpi-sub">Akumulasi pemasukan</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Total Expenses</div>
-        <div class="kpi-value amount-neg" id="totalExpense">Rp0</div>
-        <div class="kpi-sub">Akumulasi pengeluaran</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Net Cashflow</div>
-        <div class="kpi-value" id="netCashflow">Rp0</div>
-        <div class="kpi-sub">Income - Expenses</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Top Revenue Stream</div>
-        <div class="kpi-value" id="topStream">-</div>
-        <div class="kpi-sub" id="topStreamShare">0% dari total income</div>
-      </div>
-    </div>
-
-    <!-- Baris 1: Form Transaksi + ESBI & Revenue Streams -->
-    <div class="main-grid">
-      <div class="card">
-        <h2 class="section-title">Catat Transaksi Baru</h2>
-        <form id="txForm" class="form-grid">
-          <div class="field">
-            <label for="txType">Jenis Transaksi</label>
-            <select id="txType" required>
-              <option value="expense">Expense (Pengeluaran)</option>
-              <option value="income">Income (Pemasukan)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="txAmount">Nominal (IDR)</label>
-            <input type="number" id="txAmount" placeholder="Contoh: 150000" min="1" step="1" required />
-          </div>
-
-          <div class="field full">
-            <label for="txAsset">Asset Source (Saldo Otomatis Terupdate)</label>
-            <select id="txAsset" required></select>
-          </div>
-
-          <!-- Field khusus Expense -->
-          <div class="field full" id="expenseFields">
-            <label for="txCategory">Kategori Pengeluaran</label>
-            <select id="txCategory"></select>
-          </div>
-
-          <!-- Field khusus Income -->
-          <div class="field" id="incomeStreamField">
-            <label for="txStream">Revenue Stream</label>
-            <input type="text" id="txStream" list="streamSuggestions" placeholder="Contoh: Salary, UpLifeThings, Adobe Stock" />
-            <datalist id="streamSuggestions"></datalist>
-          </div>
-
-          <div class="field" id="incomeQuadrantField">
-            <label for="txQuadrant">Cashflow Quadrant (ESBI)</label>
-            <select id="txQuadrant">
-              <option value="E">E — Employee</option>
-              <option value="S">S — Self-Employed</option>
-              <option value="B">B — Business Owner</option>
-              <option value="I">I — Investor</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="txDate">Tanggal</label>
-            <input type="date" id="txDate" required />
-          </div>
-
-          <div class="field">
-            <label for="txNote">Catatan</label>
-            <input type="text" id="txNote" placeholder="Keterangan singkat transaksi" />
-          </div>
-
-          <div class="field full">
-            <button type="submit">Simpan Transaksi</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">Cashflow Quadrant (ESBI) &amp; Top Streams</h2>
-        <div class="quadrant-grid" style="margin-bottom:14px;">
-          <div class="q-box">
-            <div class="q-code">E • Employee</div>
-            <div class="q-val" id="qValE">Rp0</div>
-          </div>
-          <div class="q-box">
-            <div class="q-code">S • Self-Employed</div>
-            <div class="q-val" id="qValS">Rp0</div>
-          </div>
-          <div class="q-box">
-            <div class="q-code">B • Business Owner</div>
-            <div class="q-val" id="qValB">Rp0</div>
-          </div>
-          <div class="q-box">
-            <div class="q-code">I • Investor</div>
-            <div class="q-val" id="qValI">Rp0</div>
-          </div>
-        </div>
-
-        <div class="kpi-label" style="margin-bottom:8px;">Ranking Revenue Streams</div>
-        <div class="list" id="streamRankList" style="max-height:170px;"></div>
-      </div>
-    </div>
-
-    <!-- Baris 2: Asset Sources & Riwayat Transaksi -->
-    <div class="main-grid">
-      <div class="card">
-        <h2 class="section-title">Asset Sources</h2>
-        <form id="assetForm" class="form-grid" style="margin-bottom:12px;">
-          <div class="field">
-            <label for="assetName">Nama Aset</label>
-            <input type="text" id="assetName" placeholder="Contoh: BCA / SeaBank / Kas" required />
-          </div>
-          <div class="field">
-            <label for="assetType">Tipe Aset</label>
-            <select id="assetType">
-              <option value="Bank">Bank</option>
-              <option value="Cash">Cash</option>
-              <option value="E-Wallet">E-Wallet</option>
-              <option value="Investment">Investment</option>
-            </select>
-          </div>
-          <div class="field full">
-            <label for="assetBalance">Saldo Awal (IDR)</label>
-            <input type="number" id="assetBalance" placeholder="Contoh: 5000000" min="0" step="1" required />
-          </div>
-          <div class="field full">
-            <button type="submit" class="secondary">Tambah Sumber Aset</button>
-          </div>
-        </form>
-        <div class="list" id="assetList"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">Riwayat Transaksi</h2>
-        <div class="list" id="txList"></div>
-      </div>
-    </div>
-
-    <!-- Baris 3: Kategori Pengeluaran Kustom & Budget -->
-    <div class="card">
-      <h2 class="section-title">Kategori Pengeluaran Kustom &amp; Budget</h2>
-      <form id="catForm" class="form-grid" style="margin-bottom:12px;">
-        <div class="field">
-          <label for="catName">Nama Kategori</label>
-          <input type="text" id="catName" placeholder="Contoh: Creative Gear / Food & Drink" required />
-        </div>
-        <div class="field">
-          <label for="catBudget">Budget Bulanan (IDR)</label>
-          <input type="number" id="catBudget" placeholder="Contoh: 2000000" min="0" step="1" required />
+    <!-- Layar Login / Akun Terpisah -->
+    <div id="authSection" class="auth-card">
+      <h2 class="section-title" style="font-size:18px; margin-bottom:6px;">CaptFinance • Login Akun Pribadi</h2>
+      <p class="item-meta" style="margin:0 0 14px;">
+        Setiap akun memiliki data aset, transaksi, ESBI, dan budget yang terpisah sendiri.
+      </p>
+      <form id="loginForm" class="form-grid">
+        <div class="field full">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="nama@email.com" required />
         </div>
         <div class="field full">
-          <button type="submit" class="secondary">Tambah Kategori Pengeluaran</button>
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="Minimal 6 karakter" required />
+        </div>
+        <div class="field full">
+          <button type="submit">Masuk</button>
+        </div>
+        <div class="field full">
+          <button type="button" id="registerBtn" class="secondary">Daftar Akun Baru</button>
         </div>
       </form>
-      <div class="list" id="categoryList"></div>
+    </div>
+
+    <!-- Aplikasi Utama (Tampil Setelah Login) -->
+    <div id="appSection" class="hidden">
+      <div class="topbar">
+        <div class="brand">
+          <h1>CaptFinance • FlowCash IDR</h1>
+          <p id="userInfoText">Akun aktif: -</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="installBtn" class="hidden">Install App di HP</button>
+          <button type="button" id="seedBtn" class="success">Isi Data Awal (Seed)</button>
+          <button type="button" id="logoutBtn" class="secondary">Keluar</button>
+          <div class="status-pill"><span class="dot"></span><span id="connStatus">Firestore Connected</span></div>
+        </div>
+      </div>
+
+      <!-- KPI Ringkasan -->
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Total Net Worth</div>
+          <div class="kpi-value" id="netWorth">Rp0</div>
+          <div class="kpi-sub" id="assetCountSub">0 sumber aset aktif</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Income</div>
+          <div class="kpi-value amount-pos" id="totalIncome">Rp0</div>
+          <div class="kpi-sub">Akumulasi pemasukan</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Expenses</div>
+          <div class="kpi-value amount-neg" id="totalExpense">Rp0</div>
+          <div class="kpi-sub">Akumulasi pengeluaran</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Net Cashflow</div>
+          <div class="kpi-value" id="netCashflow">Rp0</div>
+          <div class="kpi-sub">Income - Expenses</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Top Revenue Stream</div>
+          <div class="kpi-value" id="topStream">-</div>
+          <div class="kpi-sub" id="topStreamShare">0% dari total income</div>
+        </div>
+      </div>
+
+      <!-- Baris 1: Form Transaksi + ESBI & Revenue Streams -->
+      <div class="main-grid">
+        <div class="card">
+          <h2 class="section-title">Catat Transaksi Baru</h2>
+          <form id="txForm" class="form-grid">
+            <div class="field">
+              <label for="txType">Jenis Transaksi</label>
+              <select id="txType" required>
+                <option value="expense">Expense (Pengeluaran)</option>
+                <option value="income">Income (Pemasukan)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="txAmount">Nominal (IDR)</label>
+              <input type="number" id="txAmount" placeholder="Contoh: 150000" min="1" step="1" required />
+            </div>
+
+            <div class="field full">
+              <label for="txAsset">Asset Source (Saldo Otomatis Terupdate)</label>
+              <select id="txAsset" required></select>
+            </div>
+
+            <div class="field full" id="expenseFields">
+              <label for="txCategory">Kategori Pengeluaran</label>
+              <select id="txCategory"></select>
+            </div>
+
+            <div class="field" id="incomeStreamField">
+              <label for="txStream">Revenue Stream</label>
+              <input type="text" id="txStream" list="streamSuggestions" placeholder="Contoh: Salary, UpLifeThings, Adobe Stock" />
+              <datalist id="streamSuggestions"></datalist>
+            </div>
+
+            <div class="field" id="incomeQuadrantField">
+              <label for="txQuadrant">Cashflow Quadrant (ESBI)</label>
+              <select id="txQuadrant">
+                <option value="E">E — Employee</option>
+                <option value="S">S — Self-Employed</option>
+                <option value="B">B — Business Owner</option>
+                <option value="I">I — Investor</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="txDate">Tanggal</label>
+              <input type="date" id="txDate" required />
+            </div>
+
+            <div class="field">
+              <label for="txNote">Catatan</label>
+              <input type="text" id="txNote" placeholder="Keterangan singkat transaksi" />
+            </div>
+
+            <div class="field full">
+              <button type="submit">Simpan Transaksi</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Cashflow Quadrant (ESBI) &amp; Top Streams</h2>
+          <div class="quadrant-grid" style="margin-bottom:14px;">
+            <div class="q-box">
+              <div class="q-code">E • Employee</div>
+              <div class="q-val" id="qValE">Rp0</div>
+            </div>
+            <div class="q-box">
+              <div class="q-code">S • Self-Employed</div>
+              <div class="q-val" id="qValS">Rp0</div>
+            </div>
+            <div class="q-box">
+              <div class="q-code">B • Business Owner</div>
+              <div class="q-val" id="qValB">Rp0</div>
+            </div>
+            <div class="q-box">
+              <div class="q-code">I • Investor</div>
+              <div class="q-val" id="qValI">Rp0</div>
+            </div>
+          </div>
+
+          <div class="kpi-label" style="margin-bottom:8px;">Ranking Revenue Streams</div>
+          <div class="list" id="streamRankList" style="max-height:170px;"></div>
+        </div>
+      </div>
+
+      <!-- Baris 2: Asset Sources & Riwayat Transaksi -->
+      <div class="main-grid">
+        <div class="card">
+          <h2 class="section-title">Asset Sources</h2>
+          <form id="assetForm" class="form-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="assetName">Nama Aset</label>
+              <input type="text" id="assetName" placeholder="Contoh: BCA / SeaBank / Kas" required />
+            </div>
+            <div class="field">
+              <label for="assetType">Tipe Aset</label>
+              <select id="assetType">
+                <option value="Bank">Bank</option>
+                <option value="Cash">Cash</option>
+                <option value="E-Wallet">E-Wallet</option>
+                <option value="Investment">Investment</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="assetBalance">Saldo Awal (IDR)</label>
+              <input type="number" id="assetBalance" placeholder="Contoh: 5000000" min="0" step="1" required />
+            </div>
+            <div class="field full">
+              <button type="submit" class="secondary">Tambah Sumber Aset</button>
+            </div>
+          </form>
+          <div class="list" id="assetList"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Riwayat Transaksi</h2>
+          <div class="list" id="txList"></div>
+        </div>
+      </div>
+
+      <!-- Baris 3: Kategori Pengeluaran Kustom & Budget -->
+      <div class="card">
+        <h2 class="section-title">Kategori Pengeluaran Kustom &amp; Budget</h2>
+        <form id="catForm" class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="catName">Nama Kategori</label>
+            <input type="text" id="catName" placeholder="Contoh: Creative Gear / Food & Drink" required />
+          </div>
+          <div class="field">
+            <label for="catBudget">Budget Bulanan (IDR)</label>
+            <input type="number" id="catBudget" placeholder="Contoh: 2000000" min="0" step="1" required />
+          </div>
+          <div class="field full">
+            <button type="submit" class="secondary">Tambah Kategori Pengeluaran</button>
+          </div>
+        </form>
+        <div class="list" id="categoryList"></div>
+      </div>
     </div>
   </div>
 
@@ -541,17 +575,11 @@
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         const swCode = `
           const CACHE_NAME = "captfinance-v1";
-          self.addEventListener("install", (e) => {
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", (e) => {
-            e.waitUntil(self.clients.claim());
-          });
+          self.addEventListener("install", (e) => self.skipWaiting());
+          self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
           self.addEventListener("fetch", (event) => {
             if (event.request.method !== "GET") return;
-            event.respondWith(
-              fetch(event.request).catch(() => caches.match(event.request))
-            );
+            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
           });
         `;
         const swBlob = new Blob([swCode], { type: "application/javascript" });
@@ -580,6 +608,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getFirestore, collection, doc, addDoc, setDoc,
       onSnapshot, runTransaction, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -595,7 +627,13 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+
+    let currentUid = null;
+    let unsubAssets = null;
+    let unsubTx = null;
+    let unsubCats = null;
 
     const state = {
       assets: [],
@@ -620,6 +658,14 @@
       }, 2800);
     }
 
+    function userCol(name) {
+      return collection(db, "users", currentUid, name);
+    }
+
+    function userDoc(colName, id) {
+      return doc(db, "users", currentUid, colName, id);
+    }
+
     const txTypeEl = document.getElementById("txType");
     function syncTxFields() {
       const isIncome = txTypeEl.value === "income";
@@ -632,7 +678,91 @@
 
     document.getElementById("txDate").valueAsDate = new Date();
 
+    // Login & Register
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast("Berhasil masuk");
+      } catch (err) {
+        showToast("Gagal masuk: " + err.message);
+      }
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || pass.length < 6) {
+        showToast("Isi email dan password minimal 6 karakter");
+        return;
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showToast("Akun baru dibuat & masuk");
+      } catch (err) {
+        showToast("Gagal daftar: " + err.message);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Keluar dari akun");
+    });
+
+    function stopListeners() {
+      if (unsubAssets) unsubAssets();
+      if (unsubTx) unsubTx();
+      if (unsubCats) unsubCats();
+      unsubAssets = unsubTx = unsubCats = null;
+    }
+
+    function startListeners(uid) {
+      stopListeners();
+      currentUid = uid;
+
+      unsubAssets = onSnapshot(userCol("assets"), (snap) => {
+        state.assets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => {
+        document.getElementById("connStatus").textContent = "Rules/Conn Error";
+        console.error(err);
+      });
+
+      unsubTx = onSnapshot(query(userCol("transactions"), orderBy("createdAt", "desc")), (snap) => {
+        state.transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      unsubCats = onSnapshot(userCol("categories"), (snap) => {
+        state.categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      const authSec = document.getElementById("authSection");
+      const appSec = document.getElementById("appSection");
+      if (user) {
+        authSec.classList.add("hidden");
+        appSec.classList.remove("hidden");
+        document.getElementById("userInfoText").textContent = `Akun aktif: ${user.email || user.uid}`;
+        startListeners(user.uid);
+      } else {
+        stopListeners();
+        currentUid = null;
+        state.assets = [];
+        state.transactions = [];
+        state.categories = [];
+        appSec.classList.add("hidden");
+        authSec.classList.remove("hidden");
+      }
+    });
+
+    // Seed data awal khusus akun yang sedang login
     document.getElementById("seedBtn").addEventListener("click", async () => {
+      if (!currentUid) return;
       try {
         const seedAssets = [
           { id: "AST-01", name: "BCA Main Account", type: "Bank", currentBalance: 25000000 },
@@ -644,7 +774,7 @@
         ];
 
         for (const a of seedAssets) {
-          await setDoc(doc(db, "assets", a.id), {
+          await setDoc(userDoc("assets", a.id), {
             name: a.name,
             type: a.type,
             currentBalance: a.currentBalance
@@ -660,10 +790,10 @@
         ];
 
         for (const c of seedCategories) {
-          await setDoc(doc(db, "categories", c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")), c, { merge: true });
+          await setDoc(userDoc("categories", c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")), c, { merge: true });
         }
 
-        showToast("Data awal berhasil disimpan ke Firestore");
+        showToast("Data awal akun tersimpan");
       } catch (err) {
         console.error(err);
         showToast("Gagal seed data: " + err.message);
@@ -672,13 +802,14 @@
 
     document.getElementById("assetForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUid) return;
       try {
         const name = document.getElementById("assetName").value.trim();
         const type = document.getElementById("assetType").value;
         const currentBalance = Number(document.getElementById("assetBalance").value || 0);
         if (!name) return;
 
-        await addDoc(collection(db, "assets"), { name, type, currentBalance });
+        await addDoc(userCol("assets"), { name, type, currentBalance });
         e.target.reset();
         showToast("Sumber aset ditambahkan");
       } catch (err) {
@@ -689,12 +820,13 @@
 
     document.getElementById("catForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUid) return;
       try {
         const name = document.getElementById("catName").value.trim();
         const monthlyBudget = Number(document.getElementById("catBudget").value || 0);
         if (!name) return;
 
-        await addDoc(collection(db, "categories"), { name, monthlyBudget });
+        await addDoc(userCol("categories"), { name, monthlyBudget });
         e.target.reset();
         showToast("Kategori pengeluaran ditambahkan");
       } catch (err) {
@@ -705,6 +837,7 @@
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUid) return;
       try {
         const type = txTypeEl.value;
         const amount = Number(document.getElementById("txAmount").value);
@@ -720,7 +853,7 @@
           return;
         }
 
-        const assetRef = doc(db, "assets", assetId);
+        const assetRef = userDoc("assets", assetId);
 
         await runTransaction(db, async (transaction) => {
           const snap = await transaction.get(assetRef);
@@ -731,7 +864,7 @@
 
           transaction.update(assetRef, { currentBalance: nextBal });
 
-          const txRef = doc(collection(db, "transactions"));
+          const txRef = doc(userCol("transactions"));
           transaction.set(txRef, {
             type,
             amount,
@@ -747,29 +880,11 @@
 
         document.getElementById("txAmount").value = "";
         document.getElementById("txNote").value = "";
-        showToast("Transaksi tersimpan & saldo aset terupdate");
+        showToast("Transaksi tersimpan & saldo terupdate");
       } catch (err) {
         console.error(err);
         showToast("Gagal menyimpan transaksi: " + err.message);
       }
-    });
-
-    onSnapshot(collection(db, "assets"), (snap) => {
-      state.assets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderAll();
-    }, (err) => {
-      document.getElementById("connStatus").textContent = "Firestore Error";
-      console.error(err);
-    });
-
-    onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
-      state.transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderAll();
-    });
-
-    onSnapshot(collection(db, "categories"), (snap) => {
-      state.categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderAll();
     });
 
     function renderAll() {
